@@ -27,11 +27,18 @@ export async function updateTask(id, task) {
   return res.json();
 }
 
-export async function deleteTask(id) {
-  const res = await fetch(`${BASE_URL}/${id}`, { method: 'DELETE' });
-  if (!res.ok) throw new Error('Failed to delete task');
-}
+//export async function deleteTask(id) {
+//  const res = await fetch(`${BASE_URL}/${id}`, { method: 'DELETE' });
+//  if (!res.ok) throw new Error('Failed to delete task');
+//}
 
+export async function deleteTask(id, password) {
+  return axios.delete(`/api/tasks/${id}`, {
+    data: {
+      password,
+    },
+  });
+}
 export async function adminLogin(password) {
   const res = await fetch('/api/admin/login', {
     method: 'POST',

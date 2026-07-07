@@ -66,14 +66,20 @@ function App() {
 
   async function handleDelete(id) {
     if (!confirm('Xoá công việc này?')) return;
-    try {
-      await deleteTask(id);
-      setModalState(null);
-      await loadTasks();
-    } catch (err) {
+    const password = prompt("Nhập mật khẩu quản trị: ");
+
+    if (password !== "123456"){
+        alert("Sai mật khẩu");
+        return;
+      } 
+      try {
+        await deleteTask(id);
+        setModalState(null);
+        await loadTasks();
+      }
+    catch (err) {
       alert('Xoá công việc thất bại.');
-    }
-  }
+    }}
 
   function handleAdminTabClick() {
     if (isAdminAuthed) {
@@ -197,7 +203,6 @@ function App() {
           onDelete={handleDelete}
         />
       )}
-
       {showLoginModal && (
         <AdminLoginModal
           onClose={() => setShowLoginModal(false)}
