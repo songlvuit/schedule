@@ -34,7 +34,8 @@ app.get('/api/tasks', (req, res) => {
 
 app.post('/api/tasks', (req, res) => {
   const { task_date, title, time, task_type, assignee, customer, note } = req.body;
-  if (!task_date?.trim() || !title?.trim() || !time?.trim() || !task_type?.trim() || !assignee?.trim()) {
+  if (!task_date?.trim() || !title?.trim() || !time?.trim() || !task_type?.trim() || !assignee?.trim() ||
+    !customer?.trim()) {
     return res.status(400).json({ error: 'Missing required fields' });
   }
   const stmt = db.prepare(

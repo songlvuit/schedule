@@ -16,7 +16,7 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!taskDate || !title.trim() || !time.trim() || !assignee.trim()) {
+    if (!taskDate || !title.trim() || !time.trim() || !assignee.trim() || !customer.trim()) {
       setError('Vui lòng điền đầy đủ thông tin.');
       return;
     }
@@ -96,12 +96,13 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
           </label>
 
           <label>
-            Khách hàng
+            Khách hàng *
             <input
               type="text"
               value={customer}
               onChange={(e) => setCustomer(e.target.value)}
               placeholder="VD: Công ty ABC"
+              required
             />
           </label>
 
