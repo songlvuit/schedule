@@ -59,7 +59,7 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="VD: Họp sprint planning"
+              placeholder="VD: Livestream"
               autoFocus
             />
           </label>
@@ -91,7 +91,7 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
               type="text"
               value={assignee}
               onChange={(e) => setAssignee(e.target.value)}
-              placeholder="VD: Song, Lan"
+              placeholder="VD: Song, Kỷ"
             />
           </label>
 
