@@ -1,0 +1,211 @@
+import { useEffect, useState } from 'react';
+import './App.css';
+import {
+  WEEKDAY_LABELS,
+  getMonday,
+  addDays,
+  getWeekDates,
+  toISODate,
+  formatDisplayDate,
+  formatWeekRange,
+  getTimePeriod,
+} from './dateUtils';
+import { fetchTasks, createTask, updateTask, deleteTask, adminLogin } from './api';
+import TaskModal from './TaskModal';
+import TaskCard from './TaskCard';
+import AdminView from './AdminView';
+import AdminLoginModal from './AdminLoginModal';
+
+function App() {
+  const [view, setView] = useState('week'); // 'week' | 'admin'
+  const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [modalState, setModalState] = useState(null); // { date, task? }
+  const [isAdminAuthed, setIsAdminAuthed] = useState(
+    () => sessionStorage.getItem('admin_authed') === 'true'
+  );
+  const [showLoginModal, setShowLoginModal] = useState(false);
+
+  const weekDates = getWeekDates(weekStart);
+
+  useEffect(() => {
+    loadTasks();
+  }, [weekStart, view]);
+
+  async function loadTasks() {
+    try {
+      setLoading(true);
+      const data =
+        view === 'admin'
+          ? await fetchTasks()
+          : await fetchTasks(toISODate(weekDates[0]), toISODate(weekDates[6]));
+      setTasks(data);
+      setError('');
+    } catch (err) {
+      setError('Không tải được dữ liệu. Kiểm tra server backend đã chạy chưa (http://localhost:4000).');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleSave(taskData) {
+    try {
+      if (modalState.task) {
+        await updateTask(modalState.task.id, taskData);
+      } else {
+        await createTask(taskData);
+      }
+      setModalState(null);
+      await loadTasks();
+    } catch (err) {
+      alert('Lưu công việc thất bại.');
+    }
+  }
+
+  async function handleDelete(id) {
+    if (!confirm('Xoá công việc này?')) return;
+    try {
+      await deleteTask(id);
+      setModalState(null);
+      await loadTasks();
+    } catch (err) {
+      alert('Xoá công việc thất bại.');
+    }
+  }
+
+  function handleAdminTabClick() {
+    if (isAdminAuthed) {
+      setView('admin');
+    } else {
+      setShowLoginModal(true);
+    }
+  }
+
+  async function handleAdminLogin(password) {
+    const ok = await adminLogin(password);
+    if (ok) {
+      setIsAdminAuthed(true);
+      sessionStorage.setItem('admin_authed', 'true');
+      setShowLoginModal(false);
+      setView('admin');
+    }
+    return ok;
+  }
+
+  return (
+    <div className="app">
+      <header className="app-header">
+        <h1>📅 Lịch làm việc nhóm</h1>
+        <p>Xem và quản lý công việc theo tuần</p>
+      </header>
+
+      <div className="view-tabs">
+        <button
+          className={`tab-btn${view === 'week' ? ' active' : ''}`}
+          onClick={() => setView('week')}
+        >
+          Lịch tuần
+        </button>
+        <button
+          className={`tab-btn${view === 'admin' ? ' active' : ''}`}
+          onClick={handleAdminTabClick}
+        >
+          🔒 Quản lý danh sách
+        </button>
+      </div>
+
+      {view === 'week' && (
+        <div className="week-nav">
+          <button className="btn" onClick={() => setWeekStart((d) => addDays(d, -7))}>
+            ‹ Tuần trước
+          </button>
+          <div className="week-nav-center">
+            <span className="week-range">{formatWeekRange(weekStart)}</span>
+            <button className="btn" onClick={() => setWeekStart(getMonday(new Date()))}>
+              Hôm nay
+            </button>
+          </div>
+          <button className="btn" onClick={() => setWeekStart((d) => addDays(d, 7))}>
+            Tuần sau ›
+          </button>
+        </div>
+      )}
+
+      {error && <div className="banner-error">{error}</div>}
+
+      {view === 'week' ? (
+        <div className="board">
+          {weekDates.map((date, dayIndex) => {
+            const isoDate = toISODate(date);
+            const dayTasks = tasks.filter((t) => t.task_date === isoDate);
+            const morningTasks = dayTasks.filter((t) => getTimePeriod(t.time) === 'morning');
+            const afternoonTasks = dayTasks.filter((t) => getTimePeriod(t.time) === 'afternoon');
+            const isToday = isoDate === toISODate(new Date());
+            return (
+              <div className={`day-column${isToday ? ' today' : ''}`} key={isoDate}>
+                <div className="day-header">
+                  <div>{WEEKDAY_LABELS[dayIndex]}</div>
+                  <div className="day-date">{formatDisplayDate(date)}</div>
+                </div>
+                <div className="day-body">
+                  <div className="period-label">☀️ Sáng</div>
+                  <div className="period-section">
+                    {morningTasks.map((task) => (
+                      <TaskCard key={task.id} task={task} onClick={() => setModalState({ date, task })} />
+                    ))}
+                  </div>
+
+                  <div className="period-divider" />
+
+                  <div className="period-label">🌙 Chiều</div>
+                  <div className="period-section">
+                    {afternoonTasks.map((task) => (
+                      <TaskCard key={task.id} task={task} onClick={() => setModalState({ date, task })} />
+                    ))}
+                  </div>
+
+                  <button
+                    className="add-task-slot"
+                    onClick={() => setModalState({ date, task: null })}
+                  >
+                    + Thêm việc
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      ) : (
+        <AdminView
+          tasks={tasks}
+          loading={loading}
+          onAddClick={() => setModalState({ date: new Date(), task: null })}
+          onRowClick={(task) => setModalState({ date: new Date(), task })}
+        />
+      )}
+
+      {view === 'week' && loading && <p className="loading-text">Đang tải...</p>}
+
+      {modalState && (
+        <TaskModal
+          date={modalState.date}
+          task={modalState.task}
+          onClose={() => setModalState(null)}
+          onSave={handleSave}
+          onDelete={handleDelete}
+        />
+      )}
+
+      {showLoginModal && (
+        <AdminLoginModal
+          onClose={() => setShowLoginModal(false)}
+          onSuccess={handleAdminLogin}
+        />
+      )}
+    </div>
+  );
+}
+
+export default App;
