@@ -65,21 +65,21 @@ function App() {
   }
 
   async function handleDelete(id) {
-    if (!confirm('Xoá công việc này?')) return;
-    const password = prompt("Nhập mật khẩu quản trị: ");
+    const password = prompt("Nhập mật khẩu để xác nhận xóa:");
 
-    if (password !== "123456"){
-        alert("Sai mật khẩu");
-        return;
-      } 
-      try {
-        await deleteTask(id);
-        setModalState(null);
-        await loadTasks();
-      }
-    catch (err) {
-      alert('Xoá công việc thất bại.');
-    }}
+    if (!password) return;
+
+    try {
+      await deleteTask(id, password);
+
+      setModalState(null);
+      await loadTasks();
+
+      alert("Đã xóa công việc.");
+    } catch (err) {
+      alert("Mật khẩu không đúng hoặc không thể xóa công việc.");
+    }
+  }
 
   function handleAdminTabClick() {
     if (isAdminAuthed) {
