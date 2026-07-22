@@ -1,3 +1,4 @@
+import axios from 'axios';
 import { useEffect, useState } from 'react';
 import './App.css';
 import {
@@ -64,22 +65,37 @@ function App() {
     }
   }
 
-  async function handleDelete(id) {
-    const password = prompt("Nhập mật khẩu để xác nhận xóa:");
+async function handleDelete(id) {
+  console.log("Đang xóa task ID:", id);
 
-    if (!password) return;
+  try {
+    const response = await deleteTask(id);
 
-    try {
-      await deleteTask(id, password);
+    console.log("Xóa thành công:", response.status, response.data);
 
-      setModalState(null);
-      await loadTasks();
+    setModalState(null);
+    alert("Đã xóa công việc.");
+  } catch (err) {
+    console.error("DELETE thất bại:", err);
+    console.error("URL:", err.config?.url);
+    console.error("Status:", err.response?.status);
+    console.error("Response:", err.response?.data);
+    console.error("Message:", err.message);
 
-      alert("Đã xóa công việc.");
-    } catch (err) {
-      alert("Mật khẩu không đúng hoặc không thể xóa công việc.");
-    }
+    alert(
+      err.response?.data?.error ||
+      `Không thể xóa công việc (${err.response?.status || err.message})`
+    );
+
+    return;
   }
+
+  try {
+    await loadTasks();
+  } catch (err) {
+    console.error("Xóa thành công nhưng tải lại danh sách lỗi:", err);
+  }
+}
 
   function handleAdminTabClick() {
     if (isAdminAuthed) {

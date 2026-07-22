@@ -31,14 +31,19 @@ export async function updateTask(id, task) {
 //  const res = await fetch(`${BASE_URL}/${id}`, { method: 'DELETE' });
 //  if (!res.ok) throw new Error('Failed to delete task');
 //}
-
-export async function deleteTask(id, password) {
-  return axios.delete(`/api/tasks/${id}`, {
-    data: {
-      password,
-    },
+export async function deleteTask(id) {
+  const response = await fetch(`/api/tasks/${id}`, {
+    method: 'DELETE',
   });
+
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(data.error || 'Không thể xóa công việc');
+  }
+
+  return response;
 }
+
 export async function adminLogin(password) {
   const res = await fetch('/api/admin/login', {
     method: 'POST',
