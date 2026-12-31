@@ -3,7 +3,7 @@ services:
     build: .
     container_name: team_schedule_app
     ports:
-      - "80:4000"
+      - "127.0.0.1:8080:4000"
     environment:
       - DB_PATH=/app/data/schedule.db
       - ADMIN_PASSWORD=Zmedia@#2925
@@ -11,3 +11,9 @@ services:
     volumes:
       - ./data:/app/data
     restart: unless-stopped
+    networks:
+      - proxy
+
+networks:
+  proxy:
+    external: true
