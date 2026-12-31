@@ -4,3 +4,5 @@ server/schedule.db
 data/
 .git
 .claude
+finance-import/
+.env

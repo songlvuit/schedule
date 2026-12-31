@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-export default function AdminLoginModal({ onClose, onSuccess }) {
+export default function AdminLoginModal({ onClose, onSuccess, title = 'Nhập mật khẩu quản lý' }) {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [checking, setChecking] = useState(false);
@@ -11,13 +11,13 @@ export default function AdminLoginModal({ onClose, onSuccess }) {
     setError('');
     const ok = await onSuccess(password);
     setChecking(false);
-    if (!ok) setError('Sai mật khẩu, vui lòng thử lại.');
+    if (ok !== true) setError(typeof ok === 'string' ? ok : 'Sai mật khẩu, vui lòng thử lại.');
   }
 
   return (
     <div className="modal-backdrop" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>Nhập mật khẩu quản lý</h2>
+        <h2>{title}</h2>
         <form onSubmit={handleSubmit}>
           <label>
             Mật khẩu

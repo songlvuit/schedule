@@ -5,6 +5,7 @@ export const TASK_TYPES = [
   { value: 'camera', label: 'quay phim', color: '#8a4fd1' },
   { value: 'event', label: 'Sự kiện', color: '#d14f6e' },
   { value: 'CTH', label: 'Cầu truyền hình', color: '#5a6472' },
+  { value: 'nghiphep', label: 'nghỉ phép', color: '#d32f2f' }
 ];
 
 export function taskTypeColor(value) {

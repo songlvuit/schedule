@@ -16,6 +16,8 @@ db.exec(`
     assignee TEXT NOT NULL,
     customer TEXT DEFAULT '',
     note TEXT DEFAULT '',
+    location TEXT DEFAULT '',
+    manager TEXT DEFAULT '',            -- người phụ trách, đầu mối liên hệ
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   )
 `);
@@ -26,6 +28,12 @@ if (!existingColumns.includes('customer')) {
 }
 if (!existingColumns.includes('note')) {
   db.exec(`ALTER TABLE tasks ADD COLUMN note TEXT DEFAULT ''`);
+}
+if (!existingColumns.includes('location')) {
+  db.exec(`ALTER TABLE tasks ADD COLUMN location TEXT DEFAULT ''`);
+}
+if (!existingColumns.includes('manager')) {
+  db.exec(`ALTER TABLE tasks ADD COLUMN manager TEXT DEFAULT ''`);
 }
 
 export default db;

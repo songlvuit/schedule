@@ -7,6 +7,12 @@ export async function fetchTasks(start, end) {
   return res.json();
 }
 
+export async function fetchCustomers() {
+  const res = await fetch('/api/customers');
+  if (!res.ok) throw new Error('Failed to load customers');
+  return res.json();
+}
+
 export async function createTask(task) {
   const res = await fetch(BASE_URL, {
     method: 'POST',

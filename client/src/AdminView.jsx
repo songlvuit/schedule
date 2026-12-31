@@ -73,8 +73,10 @@ export default function AdminView({ tasks, loading, onAddClick, onRowClick }) {
             <th>Tên việc</th>
             <th>Thời gian</th>
             <th>Loại công việc</th>
+            <th>Phụ trách</th>
             <th>Nhân sự thực hiện</th>
             <th>Khách hàng</th>
+            <th>Địa điểm</th>
             <th>Ghi chú</th>
           </tr>
         </thead>
@@ -97,8 +99,10 @@ export default function AdminView({ tasks, loading, onAddClick, onRowClick }) {
                     {taskTypeLabel(task.task_type)}
                   </span>
                 </td>
+                <td>{task.manager}</td>
                 <td>{task.assignee}</td>
                 <td>{task.customer}</td>
+                <td>{task.location}</td>
                 <td className="admin-note">{task.note}</td>
               </tr>
             );

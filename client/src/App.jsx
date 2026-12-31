@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { useEffect, useState } from 'react';
 import './App.css';
 import {
@@ -16,9 +15,11 @@ import TaskModal from './TaskModal';
 import TaskCard from './TaskCard';
 import AdminView from './AdminView';
 import AdminLoginModal from './AdminLoginModal';
+import FinanceView from './FinanceView';
+import { financeToken, financeLogin, financeLogout, getTaskStatus } from './financeApi';
 
 function App() {
-  const [view, setView] = useState('week'); // 'week' | 'admin'
+  const [view, setView] = useState('week'); // 'week' | 'admin' | 'finance'
   const [weekStart, setWeekStart] = useState(() => getMonday(new Date()));
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -29,9 +30,26 @@ function App() {
   );
   const [showLoginModal, setShowLoginModal] = useState(false);
 
+  const [financeAuthed, setFinanceAuthed] = useState(() => Boolean(financeToken()));
+  const [showFinanceLogin, setShowFinanceLogin] = useState(false);
+  const [financeStatus, setFinanceStatus] = useState({});
+
   const weekDates = getWeekDates(weekStart);
 
+  // Nhãn tình trạng tiền trên thẻ việc, chỉ tải khi đã đăng nhập tài chính
   useEffect(() => {
+    if (!financeAuthed) {
+      setFinanceStatus({});
+      return;
+    }
+    if (view !== 'week') return;
+    getTaskStatus()
+      .then(setFinanceStatus)
+      .catch(() => setFinanceAuthed(Boolean(financeToken())));
+  }, [financeAuthed, view, tasks]);
+
+  useEffect(() => {
+    if (view === 'finance') return;
     loadTasks();
   }, [weekStart, view]);
 
@@ -116,6 +134,33 @@ async function handleDelete(id) {
     return ok;
   }
 
+  function handleFinanceTabClick() {
+    if (financeAuthed) setView('finance');
+    else setShowFinanceLogin(true);
+  }
+
+  async function handleFinanceLogin(password) {
+    const ok = await financeLogin(password);
+    if (ok === true) {
+      setFinanceAuthed(true);
+      setShowFinanceLogin(false);
+      setView('finance');
+    }
+    return ok;
+  }
+
+  function handleFinanceAuthLost() {
+    setFinanceAuthed(false);
+    setView('week');
+    setShowFinanceLogin(true);
+  }
+
+  async function handleFinanceLogout() {
+    await financeLogout();
+    setFinanceAuthed(false);
+    setView('week');
+  }
+
   return (
     <div className="app">
       <header className="app-header">
@@ -135,6 +180,12 @@ async function handleDelete(id) {
           onClick={handleAdminTabClick}
         >
           🔒 Quản lý danh sách
+        </button>
+        <button
+          className={`tab-btn${view === 'finance' ? ' active' : ''}`}
+          onClick={handleFinanceTabClick}
+        >
+          💰 Tài chính
         </button>
       </div>
 
@@ -157,7 +208,9 @@ async function handleDelete(id) {
 
       {error && <div className="banner-error">{error}</div>}
 
-      {view === 'week' ? (
+      {view === 'finance' ? (
+        <FinanceView onAuthLost={handleFinanceAuthLost} onLogout={handleFinanceLogout} />
+      ) : view === 'week' ? (
         <div className="board">
           {weekDates.map((date, dayIndex) => {
             const isoDate = toISODate(date);
@@ -175,7 +228,7 @@ async function handleDelete(id) {
                   <div className="period-label">☀️ Sáng</div>
                   <div className="period-section">
                     {morningTasks.map((task) => (
-                      <TaskCard key={task.id} task={task} onClick={() => setModalState({ date, task })} />
+                      <TaskCard key={task.id} task={task} finance={financeStatus[task.id]} onClick={() => setModalState({ date, task })} />
                     ))}
                   </div>
 
@@ -184,7 +237,7 @@ async function handleDelete(id) {
                   <div className="period-label">🌙 Chiều</div>
                   <div className="period-section">
                     {afternoonTasks.map((task) => (
-                      <TaskCard key={task.id} task={task} onClick={() => setModalState({ date, task })} />
+                      <TaskCard key={task.id} task={task} finance={financeStatus[task.id]} onClick={() => setModalState({ date, task })} />
                     ))}
                   </div>
 
@@ -223,6 +276,13 @@ async function handleDelete(id) {
         <AdminLoginModal
           onClose={() => setShowLoginModal(false)}
           onSuccess={handleAdminLogin}
+        />
+      )}
+      {showFinanceLogin && (
+        <AdminLoginModal
+          title="Nhập mật khẩu tài chính"
+          onClose={() => setShowFinanceLogin(false)}
+          onSuccess={handleFinanceLogin}
         />
       )}
     </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import CustomerInput from './CustomerInput';
 import { TASK_TYPES } from './constants';
 import { WEEKDAY_LABELS, toISODate } from './dateUtils';
 
@@ -8,7 +9,9 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
   const [time, setTime] = useState(task?.time || '');
   const [taskType, setTaskType] = useState(task?.task_type || TASK_TYPES[0].value);
   const [assignee, setAssignee] = useState(task?.assignee || '');
+  const [manager, setManager] = useState(task?.manager || '');
   const [customer, setCustomer] = useState(task?.customer || '');
+  const [location, setLocation] = useState(task?.location || '');
   const [note, setNote] = useState(task?.note || '');
   const [error, setError] = useState('');
 
@@ -16,8 +19,8 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
 
   function handleSubmit(e) {
     e.preventDefault();
-    if (!taskDate || !title.trim() || !time.trim() || !assignee.trim() || !customer.trim()) {
-      setError('Vui lòng điền đầy đủ thông tin.');
+    if (!taskDate || !title.trim() || !time.trim() || !customer.trim()) {
+      setError('Vui lòng điền ngày, tên việc, thời gian và khách hàng.');
       return;
     }
     onSave({
@@ -26,7 +29,9 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
       time: time.trim(),
       task_type: taskType,
       assignee: assignee.trim(),
+      manager: manager.trim(),
       customer: customer.trim(),
+      location: location.trim(),
       note: note.trim(),
     });
   }
@@ -86,23 +91,41 @@ export default function TaskModal({ date, task, onClose, onSave, onDelete }) {
           </label>
 
           <label>
+            Phụ trách
+            <input
+              type="text"
+              value={manager}
+              onChange={(e) => setManager(e.target.value)}
+              placeholder="Người làm đầu mối của việc này (không bắt buộc)"
+            />
+          </label>
+
+          <label>
             Nhân sự thực hiện
             <input
               type="text"
               value={assignee}
               onChange={(e) => setAssignee(e.target.value)}
-              placeholder="VD: Song, Kỷ"
+              placeholder="VD: Song, Kỷ (không bắt buộc)"
             />
           </label>
 
+          <CustomerInput
+            label="Khách hàng *"
+            value={customer}
+            onChange={setCustomer}
+            snap={!isEditing}
+            placeholder="Gõ để tìm khách đã có hoặc nhập mới"
+            required
+          />
+
           <label>
-            Khách hàng *
+            Địa điểm
             <input
               type="text"
-              value={customer}
-              onChange={(e) => setCustomer(e.target.value)}
-              placeholder="VD: Công ty ABC"
-              required
+              value={location}
+              onChange={(e) => setLocation(e.target.value)}
+              placeholder="VD: Hội trường B, KHTN Thủ Đức (không bắt buộc)"
             />
           </label>
 

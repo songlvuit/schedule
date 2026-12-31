@@ -16,8 +16,10 @@ export function exportTasksToCsv(tasks, filename = 'lich-lam-viec.csv') {
     'Tên việc',
     'Thời gian',
     'Loại công việc',
+    'Phụ trách',
     'Nhân sự thực hiện',
     'Khách hàng',
+    'Địa điểm',
     'Ghi chú',
   ];
 
@@ -31,8 +33,10 @@ export function exportTasksToCsv(tasks, filename = 'lich-lam-viec.csv') {
       task.title,
       task.time,
       taskTypeLabel(task.task_type),
+      task.manager,
       task.assignee,
       task.customer,
+      task.location,
       task.note,
     ];
   });

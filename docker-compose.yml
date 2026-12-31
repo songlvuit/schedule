@@ -7,6 +7,7 @@ services:
     environment:
       - DB_PATH=/app/data/schedule.db
       - ADMIN_PASSWORD=Zmedia@#2925
+      - FINANCE_PASSWORD=Zmedia@#2925
     volumes:
       - ./data:/app/data
     restart: unless-stopped
