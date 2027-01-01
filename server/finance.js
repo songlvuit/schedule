@@ -170,17 +170,6 @@ router.get('/months', (req, res) => {
   res.json(months.map(({ month }) => ({ month, ...monthData(month).summary })));
 });
 
-// Tình trạng tiền của từng việc, để hiện trên thẻ ở lịch tuần
-router.get('/task-status', (req, res) => {
-  const rows = fdb.prepare(
-    'SELECT t.task_id, p.id, p.name, p.revenue, p.paid_amount FROM task_links t JOIN projects p ON p.id = t.project_id'
-  ).all();
-  res.json(Object.fromEntries(rows.map((r) => [
-    r.task_id,
-    { project: r.name, state: r.revenue === null ? 'no_price' : r.revenue === 0 ? 'free' : r.paid_amount >= r.revenue ? 'paid' : 'unpaid' },
-  ])));
-});
-
 router.post('/projects', (req, res) => {
   const p = vProject(req.body);
   res.status(201).json({ id: transaction(() => writeProject(p)) });

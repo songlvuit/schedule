@@ -491,21 +491,6 @@ body {
   overflow-wrap: anywhere;
 }
 
-.task-finance {
-  font-size: 11.5px;
-  font-weight: 600;
-  margin-top: 4px;
-  color: #146c3f;
-}
-
-.task-finance.no_price {
-  color: #7a5200;
-}
-
-.task-finance.unpaid {
-  color: #b3261e;
-}
-
 @media (max-width: 1000px) {
   .board {
     grid-template-columns: 1fr;

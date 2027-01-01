@@ -48,7 +48,6 @@ export async function financeLogout() {
 
 export const getMonth = (m) => call(`/month/${m}`);
 export const getMonths = () => call('/months');
-export const getTaskStatus = () => call('/task-status');
 export const saveProject = (p) =>
   p.id ? call(`/projects/${p.id}`, { method: 'PUT', body: p }) : call('/projects', { method: 'POST', body: p });
 export const deleteProject = (id) => call(`/projects/${id}`, { method: 'DELETE' });
